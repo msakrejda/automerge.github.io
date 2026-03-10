@@ -9,7 +9,12 @@ useful to maintain those outside of the document: the commenter may not have
 edit permissions, or you want to prevent different commenters from editing each
 other's comments.
 
-Automerge supports this use case with
+Alternately, you may want to treat a subtree of a document like it is a separate
+document entirely with its own `DocHandle`: get its current value, observe
+changes to it (and only it, not other parts of the document), and update it
+directly.
+
+Automerge supports these use cases with
 [`Ref`](https://automerge.org/automerge-repo/interfaces/_automerge_automerge-repo.Ref.html)s.
 Refs allow you to reference a specific subsection of a document. They can be
 obtained through a document handle:
@@ -36,8 +41,10 @@ doneRef.change(() => true)
 console.log("first todo done:", doneRef.value())
 ```
 
-When it points to an object, you can return a brand new object, or you can
-mutate the object itself:
+If the change function returns `undefined`, no change is made. This allows
+changes to be made conditionally.
+
+When the ref points to an object or array, you should mutate the value directly:
 
 ```typescript
 const firstTodoRef = handle.ref("todos", 0)
@@ -46,9 +53,8 @@ doneRef.change((value) => value.done = true)
 console.log("first todo:", firstTodoRef.value())
 ```
 
-If the change function returns `undefined`, no change is made. This allows
-changes to be made conditionally.
-
+You _can_ return a brand new object instead, but that will prevent granular
+change tracking and log a warning.
 
 Refs can use
 [cursors](https://automerge.org/automerge-repo/variables/_automerge_automerge-repo.getCursor.html)
